@@ -1,3 +1,5 @@
 ollama
 python-dotenv
 customtkinter
+pvporcupine
+pvrecorder
