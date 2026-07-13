@@ -1,6 +1,7 @@
 import math
 import threading
 import tkinter as tk
+from ui.settings import SettingsWindow
 from datetime import datetime
 
 import customtkinter as ctk
@@ -27,6 +28,11 @@ class JaxApp(ctk.CTk):
         self.is_busy = False
         self.current_status = "ONLINE"
         self.animation_angle = 0
+        self.voice_enabled = True
+        self.always_on_top = False
+        self.voice_enabled = True
+        self.always_on_top = False
+        self.settings_window = None
 
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -77,7 +83,12 @@ class JaxApp(ctk.CTk):
         self.create_sidebar_button(sidebar, "◉", "Ana Sistem")
         self.create_sidebar_button(sidebar, "⌁", "Yetenekler")
         self.create_sidebar_button(sidebar, "▦", "Hafıza")
-        self.create_sidebar_button(sidebar, "⚙", "Ayarlar")
+        self.create_sidebar_button(
+            sidebar,
+            "⚙",
+            "Ayarlar",
+            command=self.open_settings
+     )
 
         separator = ctk.CTkFrame(
             sidebar,
@@ -126,20 +137,22 @@ class JaxApp(ctk.CTk):
         self,
         parent,
         icon: str,
-        text: str
+        text: str,
+        command=None
     ) -> None:
-        button = ctk.CTkButton(
-            parent,
-            text=f"{icon}   {text}",
-            anchor="w",
-            height=44,
-            corner_radius=8,
-            fg_color="transparent",
-            hover_color="#102734",
-            text_color="#B5CDD8",
-            font=ctk.CTkFont(size=14)
-        )
-        button.pack(fill="x", padx=18, pady=4)
+     button = ctk.CTkButton(
+         parent,
+         text=f"{icon}   {text}",
+         anchor="w",
+         height=44,
+         corner_radius=8,
+         fg_color="transparent",
+         hover_color="#102734",
+         text_color="#B5CDD8",
+         font=ctk.CTkFont(size=14),
+         command=command
+     )
+     button.pack(fill="x", padx=18, pady=4)
 
     # =========================================================
     # MAIN AREA
@@ -613,12 +626,14 @@ class JaxApp(ctk.CTk):
         thread.start()
 
     def speak_response(self, response: str) -> None:
-        try:
+        if self.voice_enabled:
+         try:
             speak(response)
-        except Exception as error:
+         except Exception as error:
             print(f"Ses hatası: {error}")
 
         self.after(0, self.finish_response)
+
 
     def finish_response(self) -> None:
         self.is_busy = False
@@ -629,7 +644,18 @@ class JaxApp(ctk.CTk):
     # =========================================================
     # CLOCK
     # =========================================================
+    def open_settings(self) -> None:
+        """Ayarlar penceresini açar."""
 
+        if (
+            self.settings_window is not None
+            and self.settings_window.winfo_exists()
+        ):
+            self.settings_window.focus()
+            return
+
+        self.settings_window = SettingsWindow(self)
+        
     def update_clock(self) -> None:
         current_time = datetime.now().strftime("%H:%M")
         self.clock_label.configure(text=current_time)
